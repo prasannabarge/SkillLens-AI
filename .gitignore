@@ -7,8 +7,9 @@ venv/
 
 # Environment files
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
+!.env.*.example
 
 # Build outputs
 dist/
@@ -35,8 +36,22 @@ yarn-error.log*
 coverage/
 .pytest_cache/
 
-# Misc
+# Secrets, Keys, Certificates & Local Databases
 *.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.crt
+*.cer
+*credentials*.json
+*service-account*.json
+.ssh/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
 .vercel
 
 # Uploads

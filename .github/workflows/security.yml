@@ -1,0 +1,66 @@
+name: Security & Dependency Audit
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: '0 6 * * 1' # Weekly Monday 06:00 UTC dependency & secret check
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret & Credential Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run SkillLens tracked-file secret scan
+        run: node scripts/security/secret-scan.mjs --all
+
+      - name: Run Gitleaks history scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependency-audit:
+    name: Dependency Vulnerability Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Audit frontend npm dependencies (high/critical)
+        working-directory: frontend
+        run: npm audit --audit-level=high
+
+      - name: Audit backend npm dependencies (high/critical)
+        working-directory: backend
+        run: npm audit --audit-level=high
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Audit Python NLP dependencies
+        working-directory: nlp-service
+        run: |
+          python -m pip install --upgrade pip pip-audit
+          pip-audit -r requirements.txt

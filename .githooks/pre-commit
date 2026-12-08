@@ -1,0 +1,9 @@
+#!/bin/sh
+# SkillLens AI pre-commit secret guard
+if command -v node >/dev/null 2>&1; then
+    node scripts/security/secret-scan.mjs --staged
+    exit $?
+fi
+
+echo "[SkillLens Security] Warning: Node.js not found in PATH; skipping local secret scan."
+exit 0
